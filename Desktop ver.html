@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Weaver</title>
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --background-color: #2c2c34;
+            --surface-color: #3e3e46;
+            --text-color: #ffffff;
+            --text-secondary-color: #b0b0b8;
+            --border-color: #5a5a60;
+            --button-bg: #4a4a52;
+            --button-hover: #5a5a60;
+            --button-active: #6c5ce7;
+            --main-margin-left: 0px; /* New variable for dynamic margin */
+        }
+
+        .theme-black-blue {
+            --primary-color: #6c5ce7;
+            --secondary-color: #a29bfe;
+            --background-color: #2c2c34;
+            --surface-color: rgba(62, 62, 70, 0.9);
+            --text-color: #ffffff;
+            --text-secondary-color: #b0b0b8;
+            --border-color: #5a5a60;
+        }
+
+        .theme-white-red {
+            --primary-color: #ff6b6b;
+            --secondary-color: #ff9f43;
+            --background-color: #f5f6fa;
+            --surface-color: rgba(255, 255, 255, 0.9);
+            --text-color: #2c2c34;
+            --text-secondary-color: #576574;
+            --border-color: #dfe4ea;
+        }
+
+        .theme-green-yellow {
+            --primary-color: #00b894;
+            --secondary-color: #feca57;
+            --background-color: #f1f2f6;
+            --surface-color: rgba(255, 255, 255, 0.9);
+            --text-color: #2c2c34;
+            --text-secondary-color: #576574;
+            --border-color: #dfe4ea;
+        }
+
+        .theme-dark-green {
+            --primary-color: #079992;
+            --secondary-color: #38ada9;
+            --background-color: #1a2226;
+            --surface-color: rgba(44, 62, 80, 0.9);
+            --text-color: #ecf0f1;
+            --text-secondary-color: #bdc3c7;
+            --border-color: #34495e;
+        }
+
+        .theme-light-purple {
+            --primary-color: #a872e4;
+            --secondary-color: #cf98ff;
+            --background-color: #f8f0ff;
+            --surface-color: rgba(255, 255, 255, 0.9);
+            --text-color: #4a216f;
+            --text-secondary-color: #7d44c4;
+            --border-color: #e0b0ff;
+        }
+
+        .theme-black-white {
+            --primary-color: #000000;
+            --secondary-color: #666666;
+            --background-color: #ffffff;
+            --surface-color: rgba(240, 240, 240, 0.9);
+            --text-color: #000000;
+            --text-secondary-color: #333333;
+            --border-color: #cccccc;
+        }
+        
+        .theme-black-yellow {
+            --primary-color: #000000;
+            --secondary-color: #333333;
+            --background-color: #ffed8a;
+            --surface-color: rgba(255, 223, 88, 0.9);
+            --text-color: #000000;
+            --text-secondary-color: #333333;
+            --border-color: #c9af40;
+        }
+
+        .theme-blue-white {
+            --primary-color: #0056b3;
+            --secondary-color: #007bff;
+            --background-color: #e9f0f9;
+            --surface-color: rgba(255, 255, 255, 0.9);
+            --text-color: #212529;
+            --text-secondary-color: #6c757d;
+            --border-color: #ced4da;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body.has-background-image {
+            background-image: url('https://picsum.photos/1920/1080?random=1');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--surface-color);
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar.show {
+            transform: translateX(0);
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .main-container {
+            flex-grow: 1;
+            margin-left: 0;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease-in-out;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            padding-left: 60px; /* Adjust padding for the toggle button */
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .action-button {
+            padding: 8px 15px;
+            font-size: 14px;
+            border: none;
+            border-radius: 20px;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .action-button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .nav-link-group {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .nav-link-group:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .sidebar h2 {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0 0 20px 0;
+            text-align: center;
+        }
+
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .profile-details {
+            text-align: center;
+        }
+
+        .profile-details h4 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .profile-details p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: var(--text-secondary-color);
+        }
+
+        .profile-actions {
+            margin-top: 10px;
+        }
+
+        .profile-actions button {
+            background-color: var(--button-bg);
+            color: var(--text-color);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .profile-actions button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar nav li a {
+            color: var(--text-secondary-color);
+            text-decoration: none;
+            font-size: 16px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: background-color 0.3s, color 0.3s;
+            border-radius: 10px;
+        }
+        
+        .sidebar nav li a i {
+            font-size: 20px;
+        }
+        
+        .sidebar nav li a:hover,
+        .sidebar nav li a.active {
+            background-color: var(--button-bg);
+            color: var(--primary-color);
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-hero {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            background-color: rgba(62, 62, 70, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            backdrop-filter: blur(5px);
+        }
+        
+        .page-hero h1 {
+            font-size: 3.5em;
+            color: var(--primary-color);
+            margin: 0;
+            line-height: 1.2;
+        }
+        
+        .page-hero p {
+            font-size: 1.2em;
+            color: var(--text-secondary-color);
+            margin-top: 10px;
+        }
+        
+        .card {
+            background-color: var(--surface-color);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .card-full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .card h2, .card h3 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary-color);
+            font-weight: bold;
+        }
+
+        .input-field, .textarea-field {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--button-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .textarea-field {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .tag-buttons, .emotion-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tag-button, .emotion-button {
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: var(--button-bg);
+            color: var(--text-secondary-color);
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        .tag-button:hover, .emotion-button:hover {
+            background-color: var(--button-hover);
+            color: var(--text-color);
+        }
+
+        .tag-button.active, .emotion-button.active {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border-color: var(--primary-color);
+        }
+        
+        .add-tag-button {
+            border-style: dashed;
+        }
+
+        .save-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .save-button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .recent-dreams {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .recent-dreams-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .dream-entry {
+            background-color: var(--button-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .dream-entry-sidebar {
+            background-color: var(--button-bg);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .dream-entry h3, .dream-entry h4 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+        
+        .dream-entry p {
+            margin: 0;
+            color: var(--text-secondary-color);
+            font-size: 14px;
+        }
+        
+        .dream-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .dream-actions button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .edit-button {
+            background-color: #007bff;
+        }
+        
+        .delete-button {
+            background-color: #dc3545;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        canvas {
+            background-color: var(--surface-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1002;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: var(--surface-color);
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+        }
+        
+        .modal-close {
+            color: var(--text-secondary-color);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover {
+            color: var(--primary-color);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .confirm-button, .cancel-button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .confirm-button {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+        }
+        
+        .cancel-button {
+            background-color: var(--button-bg);
+            color: var(--text-secondary-color);
+        }
+        
+        .modal-profile-photo-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 2px solid var(--primary-color);
+        }
+        
+        #modalProfilePhoto {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .profile-photo-edit-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        
+        .modal-profile-photo-container:hover .profile-photo-edit-overlay {
+            opacity: 1;
+        }
+        
+        .profile-photo-edit-overlay i {
+            color: white;
+            font-size: 30px;
+        }
+        
+        #customizePhoto {
+            display: none;
+        }
+        
+        .hidden-until-login {
+            display: none;
+        }
+        
+        .main-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px;
+            background-color: var(--surface-color);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .hero-text h1 {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--text-secondary-color);
+        }
+        
+        .main-hero .action-button {
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+        }
+
+        .timeline-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timeline-button {
+            padding: 8px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: var(--button-bg);
+            color: var(--text-secondary-color);
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        
+        .timeline-button.active {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            border-color: var(--primary-color);
+        }
+
+        .manual-date-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .settings-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .settings-section h3 {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .settings-section p.sub-text {
+            color: var(--text-secondary-color);
+            font-size: 0.9em;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item label {
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .settings-item .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 24px;
+        }
+
+        .settings-item .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .settings-item .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--button-bg);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .settings-item .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .settings-item input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        .settings-item input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+        
+        .color-themes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .color-theme-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .color-theme-button.active {
+            border-color: var(--primary-color);
+        }
+        .theme-black-blue-button { background-color: #6c5ce7; }
+        .theme-white-red-button { background-color: #ff6b6b; }
+        .theme-green-yellow-button { background-color: #00b894; }
+        .theme-dark-green-button { background-color: #079992; }
+        .theme-light-purple-button { background-color: #a872e4; }
+        .theme-black-white-button { background-color: #000000; }
+        .theme-black-yellow-button { background-color: #ffed8a; }
+        .theme-blue-white-button { background-color: #0056b3; }
+        
+        .help-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .help-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .help-list li:hover {
+            color: var(--primary-color);
+        }
+        
+        .help-list details summary {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .help-list details p {
+            padding-left: 20px;
+            margin-top: 10px;
+            color: var(--text-secondary-color);
+        }
+
+        .help-section-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .help-section-grid .card {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 0;
+        }
+        
+        .help-section-grid .card:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        @media (min-width: 769px) {
+            .help-section-grid {
+                flex-direction: row;
+                gap: 0;
+            }
+            .help-section-grid .card {
+                flex: 1;
+                border-bottom: none;
+                border-right: 1px solid var(--border-color);
+                margin-bottom: 0;
+                padding-bottom: 30px;
+            }
+            .help-section-grid .card:last-child {
+                border-right: none;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="theme-black-blue">
+
+    <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+
+    <div class="sidebar" id="sidebar">
+        <h2>Dream Weaver</h2>
+        <div class="profile-section">
+            <img src="https://via.placeholder.com/150" alt="Profile Photo" class="profile-photo" id="accountPhotoDisplay">
+            <div class="profile-details">
+                <h4 id="accountNameDisplay">Name: N/A</h4>
+                <p id="accountBioDisplay">Bio: N/A</p>
+            </div>
+            <div class="profile-actions hidden-until-login">
+                <button id="customizeAccountButton">Edit Profile</button>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" id="nav-new-dream"><i class="fa-solid fa-pen-nib"></i> Record Dream</a></li>
+                <li class="hidden-until-login"><a href="#" id="nav-dreams-list"><i class="fa-solid fa-book"></i> My Dreams</a></li>
+                <li class="hidden-until-login"><a href="#" id="nav-patterns"><i class="fa-solid fa-chart-pie"></i> My Patterns</a></li>
+                <li class="hidden-until-login"><a href="#" id="nav-settings"><i class="fa-solid fa-gear"></i> Settings</a></li>
+                <li><a href="#" id="nav-help"><i class="fa-solid fa-circle-question"></i> Help</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <div class="main-container">
+        <div class="header">
+            <div class="header-title">Welcome Back, <span id="headerUserName">Guest</span>!</div>
+            <div class="header-right">
+                <a href="#" id="auth-link" class="action-button">Login/Register</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="new-dream-page" class="page active">
+                <div class="page-hero">
+                    <h1>Record Dream</h1>
+                    <p>Write down your thoughts and emotions from your dreams.</p>
+                </div>
+                <div class="card card-full-width">
+                    <form id="dreamForm">
+                        <input type="hidden" id="editingDreamId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dreamName">Dream Name</label>
+                                <input type="text" id="dreamName" class="input-field" placeholder="E.g. A flying cat">
+                            </div>
+                            <div class="form-group">
+                                <label for="datePicker">Date</label>
+                                <input type="date" id="datePicker" class="input-field">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>I felt...</label>
+                            <div class="emotion-buttons" id="emotionButtons">
+                                <span class="emotion-button">Happy 😁</span>
+                                <span class="emotion-button">Excited 🤩</span>
+                                <span class="emotion-button">Confused 🤔</span>
+                                <span class="emotion-button">Anxious 😨</span>
+                                <span class="emotion-button">Sad 😢</span>
+                                <span class="emotion-button">Angry 😡</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="dreamDetails">Details of the Dream</label>
+                            <div style="display:flex; gap:10px;">
+                                <textarea id="dreamDetails" class="textarea-field" placeholder="Describe your dream here..."></textarea>
+                                <button type="button" id="voiceInputButton" class="action-button" style="padding: 0 15px;"><i class="fa-solid fa-microphone"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tags">Tags</label>
+                            <div class="tag-buttons" id="tagButtons">
+                                
+                            </div>
+                            <input type="hidden" id="tags" class="input-field">
+                        </div>
+                        <button type="button" class="save-button" id="saveDreamButton">Save Dream</button>
+                    </form>
+                </div>
+                <div class="card card-full-width">
+                    <h2>Recent Dreams</h2>
+                    <div id="recent-dreams-new-dream" class="recent-dreams">
+                        <p>No records yet...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="dreams-list-page" class="page">
+                <div class="page-hero">
+                    <h1>My Dreams</h1>
+                    <p>Explore the dreams you've recorded and revisit old memories.</p>
+                </div>
+                <div class="card">
+                    <div class="timeline-navigation">
+                        <div class="timeline-buttons" id="timelineButtons">
+                            </div>
+                        <div class="manual-date-picker">
+                            <label for="timelineDatePicker">Or select a specific date:</label>
+                            <input type="date" id="timelineDatePicker" class="input-field">
+                        </div>
+                    </div>
+                    <div id="dreams-list-container" class="list-container">
+                        <p>You haven't recorded any dreams yet...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="patterns-page" class="page">
+                <div class="page-hero">
+                    <h1>My Patterns</h1>
+                    <p>Visualize your dream trends and discover hidden insights.</p>
+                </div>
+                <div class="card card-full-width">
+                    <h2>Dream Patterns</h2>
+                    <div class="chart-grid">
+                        <div class="chart-container">
+                            <canvas id="tagPieChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="emotionPieChart"></canvas>
+                        </div>
+                        <div class="chart-container card-full-width">
+                            <canvas id="emotionTimelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-full-width">
+                    <h2>Recent Dreams</h2>
+                    <div id="recent-dreams-container" class="recent-dreams">
+                        <p>No records yet...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-page" class="page">
+                <div class="page-hero">
+                    <h1>Settings</h1>
+                    <p>Customize your profile and app preferences.</p>
+                </div>
+                <div class="card">
+                    <div class="settings-section">
+                        <h3>Account Settings</h3>
+                        <div class="settings-item">
+                            <p><strong>Email:</strong> <span id="settingsEmail">N/A</span></p>
+                            <button class="action-button" id="editProfileInSettings">Edit Profile</button>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Change Password</h3>
+                        <p class="sub-text">Update your password to keep your account secure.</p>
+                        <div class="form-group">
+                            <label for="newPassword">New Password:</label>
+                            <input type="password" id="newPassword" class="input-field" placeholder="Enter new password">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmNewPassword">Confirm New Password:</label>
+                            <input type="password" id="confirmNewPassword" class="input-field" placeholder="Confirm new password">
+                        </div>
+                        <button class="save-button" id="changePasswordButton">Change Password</button>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Notifications</h3>
+                        <div class="settings-item">
+                            <label for="notificationToggle">Receive push notifications</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="notificationToggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Appearances</h3>
+                        <p>Choose your preferred theme:</p>
+                        <div class="color-themes" id="colorThemesContainer">
+                            <button class="color-theme-button theme-black-blue-button" data-theme="theme-black-blue"></button>
+                            <button class="color-theme-button theme-white-red-button" data-theme="theme-white-red"></button>
+                            <button class="color-theme-button theme-green-yellow-button" data-theme="theme-green-yellow"></button>
+                            <button class="color-theme-button theme-dark-green-button" data-theme="theme-dark-green"></button>
+                            <button class="color-theme-button theme-light-purple-button" data-theme="theme-light-purple"></button>
+                            <button class="color-theme-button theme-black-white-button" data-theme="theme-black-white"></button>
+                            <button class="color-theme-button theme-black-yellow-button" data-theme="theme-black-yellow"></button>
+                            <button class="color-theme-button theme-blue-white-button" data-theme="theme-blue-white"></button>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>Delete All Data</h3>
+                        <p class="sub-text">This will permanently delete all your dreams and account data.</p>
+                        <button class="action-button" style="background-color: #dc3545;" id="deleteAllDataButton">Delete All Data</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="help-page" class="page">
+                <div class="page-hero">
+                    <h1>Help</h1>
+                    <p>Find answers to common questions and learn more about the app.</p>
+                </div>
+                <div class="card card-full-width">
+                    <h2>FAQ (Frequently Asked Questions)</h2>
+                    <ul class="help-list">
+                        <li>
+                            <details>
+                                <summary>How do I record a new dream?</summary>
+                                <p>To record a dream, go to the "Record Dream" page, fill in the details like the dream name, emotions, and tags, then click "Save Dream".</p>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary>How can I view my past dreams?</summary>
+                                <p>You can find all your recorded dreams on the "My Dreams" page. You can filter them by date or view all of them.</p>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary>What are "My Patterns"?</summary>
+                                <p>"My Patterns" shows you visual insights into your dreams, such as the most common tags and emotions you've recorded, displayed in charts.</p>
+                            </details>
+                        </li>
+                        <li>
+                            <details>
+                                <summary>How do I change my theme?</summary>
+                                <p>Go to the "Settings" page, find the "Appearances" section, and click on the color button for your preferred theme.</p>
+                            </details>
+                        </li>
+                    </ul>
+                </div>
+                <div class="help-section-grid">
+                    <div class="card help-section">
+                        <h2>Contact Us</h2>
+                        <p>If your question isn't answered here, please feel free to contact us at <a href="mailto:support@dreamweaver.com">support@dreamweaver.com</a>. We will get back to you as soon as possible.</p>
+                    </div>
+                    <div class="card help-section">
+                        <h2>About Us</h2>
+                        <p>Dream Weaver is an application designed to help you record and understand your dreams. By logging your dreams, emotions, and tags, you can gain insights into your subconscious mind and discover recurring patterns. We believe that dreams are a window into your inner world, and our goal is to provide a simple, beautiful tool to help you explore it. Thank you for choosing Dream Weaver!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="alertTitle">Alert</h3>
+                <span class="modal-close" data-target="alertModal">×</span>
+            </div>
+            <p id="alertMessage">This is an alert message.</p>
+            <div class="modal-buttons">
+                <button class="confirm-button" id="alertOkButton">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirm</h3>
+                <span class="modal-close" data-target="confirmModal">×</span>
+            </div>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="modal-buttons">
+                <button class="confirm-button" id="confirmOkButton">OK</button>
+                <button class="cancel-button" id="confirmCancelButton">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginRegisterModal" class="modal">
+        <div class="modal-content" id="loginRegisterContent">
+            </div>
+    </div>
+
+    <div id="customizeAccountModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Customize Your Profile</h3>
+                <span class="modal-close" data-target="customizeAccountModal">×</span>
+            </div>
+            <div class="modal-profile-photo-container">
+                <img id="modalProfilePhoto" src="https://via.placeholder.com/150" alt="Profile Photo">
+                <div class="profile-photo-edit-overlay" id="triggerUpload">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+            </div>
+            <input type="file" id="uploadPhoto" accept="image/*" style="display: none;">
+            <div class="form-group">
+                <label>Email:</label>
+                <span id="modalEmailDisplay"></span>
+            </div>
+            <div class="form-group">
+                <label for="customizeName">Name:</label>
+                <input type="text" id="customizeName" class="input-field">
+            </div>
+            <div class="form-group">
+                <label for="customizeBio">Bio:</label>
+                <textarea id="customizeBio" class="textarea-field"></textarea>
+            </div>
+            <input type="hidden" id="customizePhoto" class="input-field">
+            <div class="modal-buttons">
+                <button class="confirm-button" id="saveProfileButton">Save</button>
+                <button class="cancel-button" id="cancelProfileButton">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme Management
+            const colorThemesContainer = document.getElementById('colorThemesContainer');
+            const defaultTheme = 'theme-black-blue';
+            const body = document.body;
+
+            function applyTheme(themeName) {
+                body.className = '';
+                body.classList.add(themeName);
+                localStorage.setItem('selectedTheme', themeName);
+                updateThemeButtonActiveState(themeName);
+            }
+
+            function updateThemeButtonActiveState(activeTheme) {
+                document.querySelectorAll('.color-theme-button').forEach(button => {
+                    button.classList.remove('active');
+                });
+                const themeButton = document.querySelector(`.color-theme-button[data-theme="${activeTheme}"]`);
+                if (themeButton) {
+                    themeButton.classList.add('active');
+                }
+            }
+
+            if (colorThemesContainer) {
+                colorThemesContainer.addEventListener('click', (e) => {
+                    const button = e.target.closest('.color-theme-button');
+                    if (button) {
+                        const themeName = button.dataset.theme;
+                        applyTheme(themeName);
+                    }
+                });
+            }
+
+            const savedTheme = localStorage.getItem('selectedTheme') || defaultTheme;
+            applyTheme(savedTheme);
+
+            // UI and Navigation
+            const navLinks = document.querySelectorAll('.sidebar nav li a');
+            const pages = document.querySelectorAll('.page');
+            const authLink = document.getElementById('auth-link');
+            const loginRegisterModal = document.getElementById('loginRegisterModal');
+            const loginRegisterContent = document.getElementById('loginRegisterContent');
+            const customizeAccountModal = document.getElementById('customizeAccountModal');
+            const customizeAccountButton = document.getElementById('customizeAccountButton');
+            const saveProfileButton = document.getElementById('saveProfileButton');
+            const cancelProfileButton = document.getElementById('cancelProfileButton');
+            const customizeName = document.getElementById('customizeName');
+            const customizeBio = document.getElementById('customizeBio');
+            const customizePhoto = document.getElementById('customizePhoto');
+            const uploadPhoto = document.getElementById('uploadPhoto');
+            const triggerUpload = document.getElementById('triggerUpload');
+            const accountNameDisplay = document.getElementById('accountNameDisplay');
+            const accountBioDisplay = document.getElementById('accountBioDisplay');
+            const accountPhotoDisplay = document.getElementById('accountPhotoDisplay');
+            const headerUserName = document.getElementById('headerUserName');
+            const editProfileInSettings = document.getElementById('editProfileInSettings');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const mainContainer = document.querySelector('.main-container');
+
+            let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+            function showPage(pageId) {
+                pages.forEach(page => page.classList.remove('active'));
+                const activePage = document.getElementById(pageId);
+                if (activePage) {
+                    activePage.classList.add('active');
+                }
+                navLinks.forEach(link => link.classList.remove('active'));
+                const activeLink = document.getElementById('nav-' + pageId.replace('-page', ''));
+                if(activeLink) {
+                    activeLink.classList.add('active');
+                }
+                
+                // Hide sidebar on navigation on mobile
+                if (window.innerWidth <= 768) {
+                     sidebar.classList.remove('show');
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.id.replace('nav-', '') + '-page';
+                    showPage(pageId);
+                    if (pageId === 'dreams-list-page') {
+                        updateDreamsList();
+                    }
+                    if (pageId === 'patterns-page') {
+                        updateCharts();
+                    }
+                    if (pageId === 'settings-page') {
+                         updateSettingsPage();
+                    }
+                });
+            });
+            
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+            });
+
+
+            // Modals
+            function showModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    if (modalId === 'loginRegisterModal') {
+                        document.body.classList.add('has-background-image');
+                    }
+                }
+            }
+
+            function closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                    if (modalId === 'loginRegisterModal') {
+                        document.body.classList.remove('has-background-image');
+                    }
+                }
+            }
+
+            function showAlert(title, message, callback) {
+                document.getElementById('alertTitle').textContent = title;
+                document.getElementById('alertMessage').textContent = message;
+                showModal('alertModal');
+                
+                const okButton = document.getElementById('alertOkButton');
+                const handler = () => {
+                    closeModal('alertModal');
+                    if (callback) {
+                        callback();
+                    }
+                    okButton.removeEventListener('click', handler);
+                };
+                okButton.addEventListener('click', handler);
+            }
+
+            document.getElementById('alertOkButton').addEventListener('click', () => {
+                closeModal('alertModal');
+            });
+            
+            document.querySelectorAll('.modal-close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', () => {
+                    const modalId = closeBtn.dataset.target || closeBtn.closest('.modal').id;
+                    closeModal(modalId);
+                });
+            });
+
+            function showConfirm(title, message, callback) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                showModal('confirmModal');
+
+                const okButton = document.getElementById('confirmOkButton');
+                const cancelButton = document.getElementById('confirmCancelButton');
+
+                const confirmHandler = () => {
+                    callback(true);
+                    closeModal('confirmModal');
+                    okButton.removeEventListener('click', confirmHandler);
+                    cancelButton.removeEventListener('click', cancelHandler);
+                };
+
+                const cancelHandler = () => {
+                    callback(false);
+                    closeModal('confirmModal');
+                    okButton.removeEventListener('click', confirmHandler);
+                    cancelButton.removeEventListener('click', cancelHandler);
+                };
+
+                okButton.addEventListener('click', confirmHandler);
+                cancelButton.addEventListener('click', cancelHandler);
+            }
+
+            // Auth Logic
+            function updateAuthUI() {
+                if (currentUser) {
+                    authLink.textContent = 'Logout';
+                    authLink.href = '#';
+                    document.querySelectorAll('.hidden-until-login').forEach(el => el.style.display = 'block');
+                    updateProfileDisplay();
+                } else {
+                    authLink.textContent = 'Login/Register';
+                    authLink.href = '#';
+                    document.querySelectorAll('.hidden-until-login').forEach(el => el.style.display = 'none');
+                    updateProfileDisplay();
+                }
+            }
+
+            function showLoginUI() {
+                loginRegisterContent.innerHTML = `
+                    <div class="modal-header">
+                        <h3>Login</h3>
+                        <span class="modal-close">×</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginEmail">Email:</label>
+                        <input type="email" id="loginEmail" class="input-field" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password:</label>
+                        <input type="password" id="loginPassword" class="input-field" placeholder="Enter your password">
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="confirm-button" id="loginButton">Login</button>
+                        <button class="cancel-button" id="closeLoginModal">Cancel</button>
+                    </div>
+                    <a href="#" id="showRegisterLink">Don't have an account? Register here.</a>
+                `;
+                showModal('loginRegisterModal');
+                document.getElementById('closeLoginModal').addEventListener('click', () => {
+                    closeModal('loginRegisterModal');
+                });
+                document.getElementById('showRegisterLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showRegisterUI();
+                });
+                document.getElementById('loginButton').addEventListener('click', handleLogin);
+                document.querySelector('#loginRegisterModal .modal-close').addEventListener('click', () => {
+                    closeModal('loginRegisterModal');
+                });
+            }
+
+            function showRegisterUI() {
+                loginRegisterContent.innerHTML = `
+                    <div class="modal-header">
+                        <h3>Register</h3>
+                        <span class="modal-close">×</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email:</label>
+                        <input type="email" id="registerEmail" class="input-field" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password:</label>
+                        <input type="password" id="registerPassword" class="input-field" placeholder="Create a password">
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="confirm-button" id="registerButton">Register</button>
+                        <button class="cancel-button" id="closeRegisterModal">Cancel</button>
+                    </div>
+                    <a href="#" id="showLoginLink">Already have an account? Login here.</a>
+                `;
+                showModal('loginRegisterModal');
+                document.getElementById('closeRegisterModal').addEventListener('click', () => {
+                    closeModal('loginRegisterModal');
+                });
+                document.getElementById('showLoginLink').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showLoginUI();
+                });
+                document.getElementById('registerButton').addEventListener('click', handleRegister);
+                document.querySelector('#loginRegisterModal .modal-close').addEventListener('click', () => {
+                    closeModal('loginRegisterModal');
+                });
+            }
+
+            function handleLogin() {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                if (!email || !password) {
+                    showAlert('Error', 'Please enter both email and password.');
+                    return;
+                }
+                const storedUser = JSON.parse(localStorage.getItem('userAccount'));
+                if (storedUser && storedUser.email === email && storedUser.password === password) {
+                    currentUser = storedUser;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    closeModal('loginRegisterModal');
+                    showAlert('Success', 'Login successful!', () => {
+                        updateAuthUI();
+                        showPage('new-dream-page');
+                    });
+                } else {
+                    showAlert('Error', 'Invalid email or password.');
+                }
+            }
+
+            function handleRegister() {
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                if (!email || !password) {
+                    showAlert('Error', 'Please enter both email and password.');
+                    return;
+                }
+                if (localStorage.getItem('userAccount')) {
+                    showAlert('Error', 'An account already exists. Please log in.');
+                    return;
+                }
+                const newUser = {
+                    email: email,
+                    password: password,
+                    name: '',
+                    bio: '',
+                    photo: 'https://via.placeholder.com/150'
+                };
+                localStorage.setItem('userAccount', JSON.stringify(newUser));
+                
+                closeModal('loginRegisterModal');
+                
+                showAlert('Success', 'Registration successful! Please log in with your new account.', () => {
+                    showLoginUI();
+                });
+            }
+
+            authLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentUser) {
+                    showConfirm('Logout', 'Are you sure you want to log out?', (confirmed) => {
+                        if (confirmed) {
+                            currentUser = null;
+                            localStorage.removeItem('currentUser');
+                            localStorage.removeItem('userAccount');
+                            updateAuthUI();
+                            clearProfileModal();
+                            showAlert('Logged out', 'You have been successfully logged out.');
+                            clearDreamData();
+                            showPage('new-dream-page');
+                            updateAllDreamLists();
+                        }
+                    });
+                } else {
+                    showLoginUI();
+                }
+            });
+
+            // Profile Customization
+            function clearProfileModal() {
+                document.getElementById('modalEmailDisplay').textContent = '';
+                document.getElementById('modalProfilePhoto').src = 'https://via.placeholder.com/150';
+                customizeName.value = '';
+                customizeBio.value = '';
+                customizePhoto.value = '';
+            }
+
+            customizeAccountButton.addEventListener('click', () => {
+                if (!currentUser) {
+                    showAlert('Permission Denied', 'Please log in to customize your profile.');
+                    return;
+                }
+                document.getElementById('modalEmailDisplay').textContent = currentUser.email;
+                document.getElementById('modalProfilePhoto').src = currentUser.photo;
+                customizeName.value = currentUser.name || '';
+                customizeBio.value = currentUser.bio || '';
+                customizePhoto.value = currentUser.photo;
+                showModal('customizeAccountModal');
+            });
+
+            if (editProfileInSettings) {
+                editProfileInSettings.addEventListener('click', () => {
+                    if (!currentUser) {
+                        showAlert('Permission Denied', 'Please log in to customize your profile.');
+                        return;
+                    }
+                    document.getElementById('modalEmailDisplay').textContent = currentUser.email;
+                    document.getElementById('modalProfilePhoto').src = currentUser.photo;
+                    customizeName.value = currentUser.name || '';
+                    customizeBio.value = currentUser.bio || '';
+                    customizePhoto.value = currentUser.photo;
+                    showModal('customizeAccountModal');
+                });
+            }
+
+            cancelProfileButton.addEventListener('click', () => {
+                closeModal('customizeAccountModal');
+            });
+
+            saveProfileButton.addEventListener('click', () => {
+                if (currentUser) {
+                    currentUser.name = customizeName.value;
+                    currentUser.bio = customizeBio.value;
+                    currentUser.photo = customizePhoto.value || 'https://via.placeholder.com/150';
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    localStorage.setItem('userAccount', JSON.stringify(currentUser));
+                    updateProfileDisplay();
+                    closeModal('customizeAccountModal');
+                    showAlert('Success', 'Profile updated successfully!');
+                }
+            });
+
+            triggerUpload.addEventListener('click', () => {
+                uploadPhoto.click();
+            });
+
+            uploadPhoto.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        customizePhoto.value = e.target.result;
+                        document.getElementById('modalProfilePhoto').src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            function updateProfileDisplay() {
+                if (currentUser) {
+                    accountNameDisplay.textContent = 'Name: ' + (currentUser.name || 'N/A');
+                    accountBioDisplay.textContent = 'Bio: ' + (currentUser.bio || 'N/A');
+                    accountPhotoDisplay.src = currentUser.photo || 'https://via.placeholder.com/150';
+                    headerUserName.textContent = currentUser.name || 'Guest';
+                } else {
+                    accountNameDisplay.textContent = 'Name: N/A';
+                    accountBioDisplay.textContent = 'Bio: N/A';
+                    accountPhotoDisplay.src = 'https://via.placeholder.com/150';
+                    headerUserName.textContent = 'Guest';
+                }
+            }
+
+            function updateSettingsPage() {
+                if (currentUser) {
+                    document.getElementById('settingsEmail').textContent = currentUser.email;
+                }
+            }
+            
+            // Dream Data Logic
+            const dreamNameInput = document.getElementById('dreamName');
+            const tagsInput = document.getElementById('tags');
+            const dreamDetailsInput = document.getElementById('dreamDetails');
+            const saveDreamButton = document.getElementById('saveDreamButton');
+            const dreamFormContainer = document.getElementById('dream-form-container');
+            const editingDreamIdInput = document.getElementById('editingDreamId');
+            const tagButtons = document.getElementById('tagButtons');
+            const emotionButtons = document.getElementById('emotionButtons');
+            const dreamsListContainer = document.getElementById('dreams-list-container');
+            const recentDreamsContainer = document.getElementById('recent-dreams-container');
+            const recentDreamsNewDream = document.getElementById('recent-dreams-new-dream');
+            const datePicker = document.getElementById('datePicker');
+            const deleteAllDataButton = document.getElementById('deleteAllDataButton');
+            const changePasswordButton = document.getElementById('changePasswordButton');
+            const newPasswordInput = document.getElementById('newPassword');
+            const confirmNewPasswordInput = document.getElementById('confirmNewPassword');
+            let selectedEmotion = '';
+            let dreamsData = JSON.parse(localStorage.getItem('dreams')) || [];
+            
+            const predefinedTags = ['🎮 Games', '🍕 Food', '✈️ Travel', '🐱 Animals'];
+            let customTags = JSON.parse(localStorage.getItem('customTags')) || [];
+            let allTags = [...predefinedTags, ...customTags];
+
+            function renderTags() {
+                tagButtons.innerHTML = '';
+                allTags.forEach(tag => {
+                    const tagSpan = document.createElement('span');
+                    tagSpan.className = 'tag-button';
+                    tagSpan.textContent = tag;
+                    tagButtons.appendChild(tagSpan);
+                });
+                const addTagButton = document.createElement('span');
+                addTagButton.className = 'tag-button add-tag-button';
+                addTagButton.textContent = '+ Add Your Own';
+                tagButtons.appendChild(addTagButton);
+            }
+
+            datePicker.valueAsDate = new Date();
+
+            tagButtons.addEventListener('click', function(e) {
+                if (e.target.classList.contains('tag-button')) {
+                    const tag = e.target.textContent.trim();
+                    if (tag === '+ Add Your Own') {
+                        const newTag = prompt('Enter a new tag:');
+                        if (newTag) {
+                            const trimmedTag = newTag.trim();
+                            if (!allTags.includes(trimmedTag)) {
+                                customTags.push(trimmedTag);
+                                localStorage.setItem('customTags', JSON.stringify(customTags));
+                                allTags = [...predefinedTags, ...customTags];
+                                renderTags();
+                                
+                                const currentTags = tagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+                                currentTags.push(trimmedTag);
+                                tagsInput.value = currentTags.join(', ');
+                                
+                                // Find and activate the new tag button
+                                const newTagBtn = Array.from(tagButtons.children).find(btn => btn.textContent.trim() === trimmedTag);
+                                if (newTagBtn) {
+                                    newTagBtn.classList.add('active');
+                                }
+                            } else {
+                                showAlert('Warning', 'This tag already exists!');
+                            }
+                        }
+                    } else {
+                        const currentTags = tagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+                        if (currentTags.includes(tag)) {
+                            tagsInput.value = currentTags.filter(t => t !== tag).join(', ');
+                            e.target.classList.remove('active');
+                        } else {
+                            currentTags.push(tag);
+                            tagsInput.value = currentTags.join(', ');
+                            e.target.classList.add('active');
+                        }
+                    }
+                }
+            });
+
+
+            emotionButtons.addEventListener('click', function(e) {
+                if (e.target.classList.contains('emotion-button')) {
+                    emotionButtons.querySelectorAll('.emotion-button').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    selectedEmotion = e.target.textContent.trim();
+                }
+            });
+
+            saveDreamButton.addEventListener('click', function() {
+                const dreamId = editingDreamIdInput.value;
+                const dreamName = dreamNameInput.value;
+                const dreamTags = tagsInput.value.split(',').map(tag => tag.trim()).filter(tag => tag);
+                const dreamDetails = dreamDetailsInput.value;
+                const dreamEmotion = selectedEmotion;
+                const dreamDate = datePicker.value;
+
+                if (!dreamName || !dreamDetails || !dreamDate) {
+                    showAlert('Error', 'Please fill in all the required fields: Dream Name, Details, and Date.');
+                    return;
+                }
+
+                const dream = {
+                    id: dreamId || Date.now(),
+                    name: dreamName,
+                    tags: dreamTags,
+                    details: dreamDetails,
+                    emotion: dreamEmotion,
+                    date: dreamDate
+                };
+
+                if (dreamId) {
+                    const index = dreamsData.findIndex(d => d.id == dreamId);
+                    if (index !== -1) {
+                        dreamsData[index] = dream;
+                        showAlert('Success', 'Dream updated successfully!');
+                    }
+                } else {
+                    dreamsData.push(dream);
+                    showAlert('Success', 'Dream saved successfully!');
+                }
+
+                localStorage.setItem('dreams', JSON.stringify(dreamsData));
+                resetDreamForm();
+                updateAllDreamLists();
+                updateCharts();
+            });
+
+            function resetDreamForm() {
+                editingDreamIdInput.value = '';
+                dreamNameInput.value = '';
+                tagsInput.value = '';
+                dreamDetailsInput.value = '';
+                emotionButtons.querySelectorAll('.emotion-button').forEach(btn => btn.classList.remove('active'));
+                selectedEmotion = '';
+                datePicker.valueAsDate = new Date();
+                
+                renderTags();
+                saveDreamButton.textContent = 'Save Dream';
+            }
+
+            function clearDreamData() {
+                dreamsData = [];
+                localStorage.removeItem('dreams');
+                updateAllDreamLists();
+                updateCharts();
+            }
+
+            if (deleteAllDataButton) {
+                deleteAllDataButton.addEventListener('click', () => {
+                    showConfirm('Delete All Data', 'Are you absolutely sure you want to delete all your dream data? This action cannot be undone.', (confirmed) => {
+                        if (confirmed) {
+                            localStorage.removeItem('dreams');
+                            localStorage.removeItem('customTags');
+                            customTags = [];
+                            allTags = [...predefinedTags, ...customTags];
+                            if (currentUser) {
+                                currentUser = null;
+                                localStorage.removeItem('currentUser');
+                                localStorage.removeItem('userAccount');
+                            }
+                            updateAuthUI();
+                            clearProfileModal();
+                            clearDreamData();
+                            showAlert('Data Deleted', 'All data has been permanently deleted.');
+                            showPage('new-dream-page');
+                        }
+                    });
+                });
+            }
+
+            if (changePasswordButton) {
+                changePasswordButton.addEventListener('click', () => {
+                    const newPassword = newPasswordInput.value;
+                    const confirmNewPassword = confirmNewPasswordInput.value;
+
+                    if (!newPassword || !confirmNewPassword) {
+                        showAlert('Error', 'Please enter a new password and confirm it.');
+                        return;
+                    }
+
+                    if (newPassword !== confirmNewPassword) {
+                        showAlert('Error', 'Passwords do not match.');
+                        return;
+                    }
+
+                    if (currentUser) {
+                        currentUser.password = newPassword;
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        localStorage.setItem('userAccount', JSON.stringify(currentUser));
+                        showAlert('Success', 'Your password has been changed.');
+                        newPasswordInput.value = '';
+                        confirmNewPasswordInput.value = '';
+                    } else {
+                        showAlert('Error', 'You must be logged in to change your password.');
+                    }
+                });
+            }
+
+
+            function renderDreamEntry(dream, isRecent = false) {
+                const dreamDiv = document.createElement('div');
+                dreamDiv.className = isRecent ? 'dream-entry-sidebar' : 'dream-entry';
+
+                let htmlContent;
+                if (isRecent) {
+                    htmlContent = `
+                        <h4>${dream.name}</h4>
+                        <p><strong>Date:</strong> ${dream.date}</p>
+                        <p><strong>Emotions:</strong> <span class="emotion">${dream.emotion || 'N/A'}</span></p>
+                        <p><strong>Tags:</strong> <span class="tags">${dream.tags.join(', ') || 'N/A'}</span></p>
+                    `;
+                } else {
+                    htmlContent = `
+                        <h3>${dream.name}</h3>
+                        <p><strong>Date:</strong> ${dream.date}</p>
+                        <p><strong>Emotions:</strong> <span class="emotion">${dream.emotion || 'N/A'}</span></p>
+                        <p><strong>Tags:</strong> <span class="tags">${dream.tags.join(', ') || 'N/A'}</span></p>
+                        <p><strong>Details:</strong> ${dream.details}</p>
+                        <div class="dream-actions">
+                            <button class="edit-button" data-id="${dream.id}">Edit</button>
+                            <button class="delete-button" data-id="${dream.id}">Delete</button>
+                        </div>
+                    `;
+                }
+
+                dreamDiv.innerHTML = htmlContent;
+
+                if (!isRecent) {
+                    const actions = dreamDiv.querySelector('.dream-actions');
+                    actions.querySelector('.edit-button').addEventListener('click', () => editDream(dream.id));
+                    actions.querySelector('.delete-button').addEventListener('click', () => showConfirm('Delete Dream', 'Are you sure you want to delete this dream?', (confirmed) => {
+                        if (confirmed) {
+                            deleteDream(dream.id);
+                        }
+                    }));
+                }
+
+                return dreamDiv;
+            }
+
+            function updateAllDreamLists() {
+                dreamsData = JSON.parse(localStorage.getItem('dreams')) || [];
+                updateDreamsList();
+                updateRecentDreams();
+                renderTimelineButtons();
+            }
+
+            const timelineButtonsContainer = document.getElementById('timelineButtons');
+            const timelineDatePicker = document.getElementById('timelineDatePicker');
+
+            function renderTimelineButtons() {
+                if (!timelineButtonsContainer) return;
+                timelineButtonsContainer.innerHTML = '';
+                const today = new Date();
+                const dates = [];
+
+                for (let i = 0; i < 5; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const formattedDate = date.toISOString().split('T')[0];
+                    const button = document.createElement('button');
+                    button.className = 'timeline-button';
+                    button.textContent = i === 0 ? 'Today' : formattedDate;
+                    button.dataset.date = formattedDate;
+                    timelineButtonsContainer.appendChild(button);
+                }
+
+                const allButton = document.createElement('button');
+                allButton.className = 'timeline-button active';
+                allButton.textContent = 'All Dreams';
+                allButton.dataset.date = '';
+                timelineButtonsContainer.prepend(allButton);
+
+                document.querySelectorAll('.timeline-button').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.timeline-button').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        updateDreamsList(this.dataset.date);
+                    });
+                });
+            }
+
+            if(timelineDatePicker) {
+                 timelineDatePicker.addEventListener('change', (e) => {
+                    document.querySelectorAll('.timeline-button').forEach(b => b.classList.remove('active'));
+                    updateDreamsList(e.target.value);
+                });
+            }
+
+
+            function updateDreamsList(date = '') {
+                if (!dreamsListContainer) return;
+                dreamsListContainer.innerHTML = '';
+                let filteredDreams = dreamsData;
+                if (date) {
+                    filteredDreams = dreamsData.filter(dream => dream.date === date);
+                }
+
+                if (filteredDreams.length === 0) {
+                    dreamsListContainer.innerHTML = '<p>You haven\'t recorded any dreams yet for this date... Go and record one in "Record Dream"!</p>';
+                    return;
+                }
+                filteredDreams.forEach(dream => {
+                    dreamsListContainer.appendChild(renderDreamEntry(dream));
+                });
+            }
+
+            function updateRecentDreams() {
+                if (!recentDreamsContainer || !recentDreamsNewDream) return;
+
+                recentDreamsContainer.innerHTML = '';
+                recentDreamsNewDream.innerHTML = '';
+                if (dreamsData.length === 0) {
+                    const noRecordsMessage = '<p>No records yet...</p>';
+                    recentDreamsContainer.innerHTML = noRecordsMessage;
+                    recentDreamsNewDream.innerHTML = noRecordsMessage;
+                    return;
+                }
+                const recentDreams = dreamsData.slice(-3).reverse();
+                recentDreams.forEach(dream => {
+                    recentDreamsContainer.appendChild(renderDreamEntry(dream, true));
+                    recentDreamsNewDream.appendChild(renderDreamEntry(dream, true));
+                });
+            }
+
+            function editDream(id) {
+                const dreamToEdit = dreamsData.find(d => d.id == id);
+                if (dreamToEdit) {
+                    showPage('new-dream-page');
+                    editingDreamIdInput.value = dreamToEdit.id;
+                    dreamNameInput.value = dreamToEdit.name;
+                    tagsInput.value = dreamToEdit.tags.join(', ');
+                    dreamDetailsInput.value = dreamToEdit.details;
+                    selectedEmotion = dreamToEdit.emotion;
+                    datePicker.value = dreamToEdit.date;
+
+                    tagButtons.querySelectorAll('.tag-button').forEach(btn => {
+                        const tagText = btn.textContent.trim();
+                        if (dreamToEdit.tags.includes(tagText)) {
+                            btn.classList.add('active');
+                        } else {
+                            btn.classList.remove('active');
+                        }
+                    });
+
+                    emotionButtons.querySelectorAll('.emotion-button').forEach(btn => {
+                        if (btn.textContent.trim() === dreamToEdit.emotion) {
+                            btn.classList.add('active');
+                        } else {
+                            btn.classList.remove('active');
+                        }
+                    });
+
+                    saveDreamButton.textContent = 'Update Dream';
+                }
+            }
+
+            function deleteDream(id) {
+                dreamsData = dreamsData.filter(d => d.id != id);
+                localStorage.setItem('dreams', JSON.stringify(dreamsData));
+                updateAllDreamLists();
+                updateCharts();
+            }
+
+            // Charts
+            let tagPieChart, emotionPieChart, emotionTimelineChart;
+            function updateCharts() {
+                try {
+                    if (typeof Chart === 'undefined') {
+                        console.warn('Chart.js is not loaded. Cannot render charts.');
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Error checking for Chart.js:', e);
+                    return;
+                }
+
+
+                const tags = dreamsData.flatMap(dream => dream.tags);
+                const emotions = dreamsData.map(dream => dream.emotion).filter(e => e);
+                const dates = dreamsData.map(dream => dream.date);
+                const emotionData = dreamsData.map(dream => {
+                    const emotionMap = {
+                        'Happy 😁': 5,
+                        'Excited 🤩': 4,
+                        'Confused 🤔': 3,
+                        'Anxious 😨': 2,
+                        'Sad 😢': 1,
+                        'Angry 😡': 0
+                    };
+                    return emotionMap[dream.emotion] || null;
+                }).filter(e => e !== null);
+
+                // Tag Pie Chart
+                const tagCounts = tags.reduce((acc, tag) => {
+                    acc[tag] = (acc[tag] || 0) + 1;
+                    return acc;
+                }, {});
+                const tagLabels = Object.keys(tagCounts);
+                const tagValues = Object.values(tagCounts);
+
+                if (tagPieChart) tagPieChart.destroy();
+                tagPieChart = new Chart(document.getElementById('tagPieChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: tagLabels,
+                        datasets: [{
+                            data: tagValues,
+                            backgroundColor: ['#6c5ce7', '#00cec9', '#ffeaa7', '#fd79a8', '#55efc4', '#81ecec'],
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    color: getComputedStyle(document.body).color
+                                }
+                            },
+                            title: {
+                                display: false,
+                            }
+                        }
+                    }
+                });
+
+                // Emotion Pie Chart
+                const emotionCounts = emotions.reduce((acc, emotion) => {
+                    acc[emotion] = (acc[emotion] || 0) + 1;
+                    return acc;
+                }, {});
+                const emotionLabels = Object.keys(emotionCounts);
+                const emotionValues = Object.values(emotionCounts);
+
+                if (emotionPieChart) emotionPieChart.destroy();
+                emotionPieChart = new Chart(document.getElementById('emotionPieChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: emotionLabels,
+                        datasets: [{
+                            data: emotionValues,
+                            backgroundColor: ['#28a745', '#ffc107', '#17a2b8', '#dc3545', '#007bff', '#6f42c1'],
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                 labels: {
+                                    color: getComputedStyle(document.body).color
+                                }
+                            },
+                            title: {
+                                display: false,
+                            }
+                        }
+                    }
+                });
+
+                // Emotion Timeline Chart
+                const sortedDates = dreamsData.map(d => d.date).sort((a, b) => new Date(a) - new Date(b));
+                const uniqueSortedDates = [...new Set(sortedDates)];
+                const timelineData = uniqueSortedDates.map(date => {
+                    const dreamsOnDate = dreamsData.filter(d => d.date === date);
+                    const averageEmotion = dreamsOnDate.reduce((sum, d) => {
+                        const emotionMap = {
+                            'Happy 😁': 5,
+                            'Excited 🤩': 4,
+                            'Confused 🤔': 3,
+                            'Anxious 😨': 2,
+                            'Sad 😢': 1,
+                            'Angry 😡': 0
+                        };
+                        return sum + (emotionMap[d.emotion] || 0);
+                    }, 0) / dreamsOnDate.length;
+                    return averageEmotion;
+                });
+
+                if (emotionTimelineChart) emotionTimelineChart.destroy();
+                emotionTimelineChart = new Chart(document.getElementById('emotionTimelineChart'), {
+                    type: 'line',
+                    data: {
+                        labels: uniqueSortedDates,
+                        datasets: [{
+                            label: 'Average Emotion Score',
+                            data: timelineData,
+                            fill: false,
+                            borderColor: '#6c5ce7',
+                            tension: 0.1,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 5,
+                                ticks: {
+                                    callback: function(value) {
+                                        const emotionMap = ['Angry 😡', 'Sad 😢', 'Anxious 😨', 'Confused 🤔', 'Excited 🤩', 'Happy 😁'];
+                                        return emotionMap[value];
+                                    },
+                                    color: getComputedStyle(document.body).color
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Emotion'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: getComputedStyle(document.body).color
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: getComputedStyle(document.body).color
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Voice Input
+            const voiceInputButton = document.getElementById('voiceInputButton');
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+
+            if(voiceInputButton) {
+                voiceInputButton.addEventListener('click', () => {
+                    recognition.start();
+                });
+            }
+
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                dreamDetailsInput.value += (dreamDetailsInput.value ? ' ' : '') + transcript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                showAlert('Voice Input Error', 'Could not start voice recognition. Please check your browser permissions.');
+            };
+
+
+            // Initialize
+            updateAuthUI();
+            updateAllDreamLists();
+            updateCharts();
+            renderTimelineButtons();
+            showPage('new-dream-page');
+            renderTags();
+        });
+    </script>
+</body>
+</html>
